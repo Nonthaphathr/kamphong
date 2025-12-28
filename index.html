@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>แบบฝึกหัดคำพ้อง: ลากวางพาเพลิน</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --bg-color: #ecf0f1;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Sarabun', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            margin-bottom: 5px; /* ลดระยะห่างเพื่อให้เครดิตดูชิดขึ้นเล็กน้อย */
+        }
+        
+        .credit-text {
+            text-align: center;
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            font-weight: 400;
+        }
+
+        /* Login Section */
+        #login-section {
+            text-align: center;
+            padding: 20px 40px;
+        }
+        
+        .input-group {
+            margin-bottom: 15px;
+            text-align: left;
+            max-width: 400px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        input[type="text"], input[type="number"] {
+            padding: 10px 15px;
+            font-size: 16px;
+            border: 2px solid #bdc3c7;
+            border-radius: 5px;
+            width: 100%;
+            box-sizing: border-box; 
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        button {
+            padding: 10px 25px;
+            font-size: 16px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            font-family: 'Sarabun', sans-serif;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: scale(1.05);
+            background-color: #2980b9;
+        }
+
+        /* Game Section */
+        #game-section {
+            display: none;
+        }
+
+        .game-layout {
+            display: flex;
+            gap: 20px;
+        }
+
+        /* Left: Choices */
+        .choices-container {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 2px dashed #bdc3c7;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-content: flex-start;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .draggable {
+            background-color: white;
+            border: 1px solid var(--accent-color);
+            color: var(--primary-color);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: grab;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            font-weight: bold;
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+        }
+
+        /* Right: Questions */
+        .questions-container {
+            flex: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .question-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            line-height: 1.8;
+        }
+
+        .drop-zone {
+            display: inline-block;
+            width: 100px;
+            height: 30px;
+            border-bottom: 2px solid var(--primary-color);
+            margin: 0 10px;
+            vertical-align: middle;
+            text-align: center;
+            color: var(--accent-color);
+            font-weight: bold;
+            background-color: #fdfdfd;
+        }
+
+        .drop-zone.hovered {
+            background-color: #d6eaf8;
+            border-bottom: 2px solid var(--accent-color);
+        }
+
+        .drop-zone.filled {
+            border-bottom: none;
+            background-color: #e8f8f5;
+            border-radius: 5px;
+        }
+
+        /* Result Section */
+        #result-section {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .score-display {
+            font-size: 3em;
+            color: var(--success-color);
+            font-weight: bold;
+        }
+
+        .loader {
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid var(--accent-color);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            display: none;
+            margin: 10px auto;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        @media (max-width: 768px) {
+            .game-layout { flex-direction: column-reverse; }
+            .choices-container { position: static; }
+        }
+        
+        .footer-credit {
+            margin-top: 30px;
+            text-align: center;
+            font-size: 0.9em;
+            color: #bdc3c7;
+            border-top: 1px solid #ecf0f1;
+            padding-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 แบบฝึกหัดเรื่อง "คำพ้อง"</h1>
+    <div class="credit-text">พัฒนาโดย ครูนนทพัทธ์ หิรัญเรือง</div>
+    
+    <div id="login-section">
+        <p>กรุณากรอกข้อมูลเพื่อเริ่มทำแบบทดสอบ</p>
+        
+        <div class="input-group">
+            <label>ชื่อ-นามสกุล:</label>
+            <input type="text" id="studentName" placeholder="เช่น เด็กชายรักเรียน เพียรศึกษา" required>
+        </div>
+
+        <div class="input-group">
+            <label>ระดับชั้น:</label>
+            <input type="text" id="studentClass" placeholder="เช่น ม.1/1" required>
+        </div>
+
+        <div class="input-group">
+            <label>เลขที่:</label>
+            <input type="number" id="studentNo" placeholder="เช่น 15" required>
+        </div>
+
+        <button onclick="startGame()">เริ่มทำแบบทดสอบ</button>
+    </div>
+
+    <div id="game-section">
+        <div class="game-layout">
+            <div class="choices-container" id="choices-pool">
+                </div>
+
+            <div class="questions-container" id="questions-list">
+                </div>
+        </div>
+        <div style="text-align: center; margin-top: 20px;">
+            <button onclick="checkAnswers()" style="background-color: var(--success-color);">ส่งคำตอบ</button>
+        </div>
+    </div>
+
+    <div id="result-section">
+        <h2>ผลคะแนนของคุณ</h2>
+        <div class="score-display" id="final-score">0 / 20</div>
+        <p id="status-message">กำลังบันทึกคะแนน...</p>
+        <div class="loader" id="loader"></div>
+        <button onclick="location.reload()" style="margin-top: 20px; background-color: #95a5a6;">ทำอีกครั้ง</button>
+    </div>
+    
+    <div class="footer-credit">© 2024 พัฒนาโดย ครูนนทพัทธ์ หิรัญเรือง</div>
+</div>
+
+<script>
+    // --- Data Configuration ---
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbyJB8k7DpnSy6vpLAhCutC8lp0HdGEkZRcIoxCyAv2InsSdhj8xWDDPPiU2oJLr3fcF/exec";
+    
+    // 20 Questions Database (คำพ้อง) - เพิ่มเป็น 20 ข้อ
+    const questionsDB = [
+        { id: 1, text_pre: "คุณพ่อชอบดื่ม", text_post: "แฟตอนเช้า", answer: "กา" },
+        { id: 2, text_pre: "ฉันเห็น", text_post: "บินอยู่บนท้องฟ้า", answer: "กา" },
+        { id: 3, text_pre: "ความรักของแม่ยิ่งใหญ่เหนือ", text_post: "เวลา", answer: "กาล" },
+        { id: 4, text_pre: "คุณครูสั่ง", text_post: "บ้านเยอะมาก", answer: "การ" },
+        { id: 5, text_pre: "จังหวัด", text_post: "จนบุรีมีสะพานข้ามแม่น้ำแคว", answer: "กาญจน์" },
+        { id: 6, text_pre: "แม่ซื้อแหวนเพชรราคา 5 หมื่น", text_post: "", answer: "บาท" }, 
+        { id: 7, text_pre: "พระสงฆ์อุ้ม", text_post: "ไปบิณฑบาต", answer: "บาตร" },
+        { id: 8, text_pre: "เขาถูกมีด", text_post: "มือจนเลือดออก", answer: "บาด" },
+        { id: 9, text_pre: "ฉันมีความ", text_post: "มากที่ได้เจอกัน", answer: "สุข" },
+        { id: 10, text_pre: "วัน", text_post: "โรงเรียนหยุด", answer: "ศุกร์" },
+        { id: 11, text_pre: "น้องชอบกินมะม่วง", text_post: "เปรี้ยว", answer: "รส" },
+        { id: 12, text_pre: "พี่ขับ", text_post: "ยนต์ไปทำงาน", answer: "รถ" },
+        { id: 13, text_pre: "พ่อกำลัง", text_post: "น้ำต้นไม้", answer: "รด" },
+        { id: 14, text_pre: "เขาเป็นคนหน้าตา", text_post: "รัก", answer: "น่า" },
+        { id: 15, text_pre: "ฉันรอเธออยู่ข้าง", text_post: "โรงเรียน", answer: "หน้า" },
+        // เพิ่มข้อ 16-20
+        { id: 16, text_pre: "ฉันเกิดวัน", text_post: "กลางสัปดาห์", answer: "พุธ" },
+        { id: 17, text_pre: "เราทุกคนนับถือศาสนา", text_post: "", answer: "พุทธ" },
+        { id: 18, text_pre: "แม่ทำ", text_post: "หมูรสจัดจ้าน", answer: "ลาบ" },
+        { id: 19, text_pre: "ขอให้เธอมีโชค", text_post: "ร่ำรวยเงินทอง", answer: "ลาภ" },
+        { id: 20, text_pre: "ดอกไม้มีนานา", text_post: "ส่งกลิ่นหอม", answer: "พรรณ" }
+    ];
+
+    // เพิ่มคำศัพท์ใหม่ให้ครอบคลุม 20 ข้อ (Choice Words)
+    const choiceWords = [
+        "กา", "กาล", "การ", "กาญจน์", 
+        "บาท", "บาตร", "บาด", "บาศ", 
+        "สุข", "ศุกร์", "สุก", 
+        "รส", "รถ", "รด", 
+        "น่า", "หน้า",
+        "หมื่น", // ตัวหลอก
+        "พุธ", "พุทธ", // ชุดใหม่
+        "ลาบ", "ลาภ",  // ชุดใหม่
+        "พรรณ", "พัน"  // ชุดใหม่ + ตัวหลอก
+    ];
+
+    let studentName = "";
+    let studentClass = "";
+    let studentNo = "";
+
+    // --- Game Logic ---
+    function startGame() {
+        const nameInput = document.getElementById('studentName');
+        const classInput = document.getElementById('studentClass');
+        const noInput = document.getElementById('studentNo');
+
+        if (nameInput.value.trim() === "" || classInput.value.trim() === "" || noInput.value.trim() === "") {
+            alert("กรุณากรอกข้อมูลให้ครบทุกช่องครับ");
+            return;
+        }
+
+        studentName = nameInput.value.trim();
+        studentClass = classInput.value.trim();
+        studentNo = noInput.value.trim();
+
+        document.getElementById('login-section').style.display = 'none';
+        document.getElementById('game-section').style.display = 'block';
+        initGame();
+    }
+
+    function initGame() {
+        const pool = document.getElementById('choices-pool');
+        const list = document.getElementById('questions-list');
+
+        // Shuffle choices
+        const shuffledChoices = choiceWords.sort(() => Math.random() - 0.5);
+
+        shuffledChoices.forEach(word => {
+            const el = document.createElement('div');
+            el.className = 'draggable';
+            el.draggable = true;
+            el.textContent = word;
+            el.id = 'word-' + word;
+            
+            // Drag Events
+            el.addEventListener('dragstart', dragStart);
+            pool.appendChild(el);
+        });
+
+        // Render Questions
+        questionsDB.forEach(q => {
+            const qEl = document.createElement('div');
+            qEl.className = 'question-item';
+            qEl.innerHTML = `
+                <span>${q.id}. ${q.text_pre}</span>
+                <div class="drop-zone" data-id="${q.id}"></div>
+                <span>${q.text_post}</span>
+            `;
+            list.appendChild(qEl);
+        });
+
+        // Drop Zone Events
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            zone.addEventListener('dragover', dragOver);
+            zone.addEventListener('dragleave', dragLeave);
+            zone.addEventListener('drop', drop);
+            zone.addEventListener('click', function() {
+                if(this.textContent !== "") {
+                    this.textContent = "";
+                    this.classList.remove('filled');
+                }
+            });
+        });
+    }
+
+    // --- Drag & Drop Functions ---
+    function dragStart(e) {
+        e.dataTransfer.setData('text/plain', e.target.textContent);
+    }
+
+    function dragOver(e) {
+        e.preventDefault();
+        e.target.classList.add('hovered');
+    }
+
+    function dragLeave(e) {
+        e.target.classList.remove('hovered');
+    }
+
+    function drop(e) {
+        e.preventDefault();
+        const data = e.dataTransfer.getData('text/plain');
+        const zone = e.target;
+        
+        if (zone.classList.contains('drop-zone')) {
+            zone.classList.remove('hovered');
+            zone.textContent = data;
+            zone.classList.add('filled');
+        }
+    }
+
+    // --- Scoring & Sending Data ---
+    function checkAnswers() {
+        let score = 0;
+        const total = questionsDB.length;
+
+        questionsDB.forEach(q => {
+            const zone = document.querySelector(`.drop-zone[data-id="${q.id}"]`);
+            const userAnswer = zone.textContent.trim();
+            
+            if (userAnswer === q.answer) {
+                score++;
+                zone.style.backgroundColor = "#d4edda";
+                zone.style.borderColor = "#c3e6cb";
+            } else {
+                zone.style.backgroundColor = "#f8d7da";
+                zone.style.borderColor = "#f5c6cb";
+            }
+        });
+
+        document.getElementById('game-section').style.display = 'none';
+        document.getElementById('result-section').style.display = 'block';
+        document.getElementById('final-score').textContent = `${score} / ${total}`;
+        
+        sendDataToSheet(score, total);
+    }
+
+    function sendDataToSheet(score, total) {
+        const loader = document.getElementById('loader');
+        const status = document.getElementById('status-message');
+        
+        loader.style.display = 'block';
+
+        const formData = new FormData();
+        formData.append('name', studentName);
+        formData.append('studentClass', studentClass); 
+        formData.append('studentNo', studentNo);       
+        formData.append('score', score);
+        formData.append('maxScore', total);
+
+        fetch(GAS_URL, {
+            method: 'POST',
+            body: formData,
+            mode: 'no-cors'
+        })
+        .then(() => {
+            loader.style.display = 'none';
+            status.textContent = "บันทึกคะแนนเรียบร้อยแล้ว!";
+            status.style.color = "green";
+        })
+        .catch(err => {
+            loader.style.display = 'none';
+            status.textContent = "เกิดข้อผิดพลาดในการบันทึกคะแนน";
+            console.error('Error:', err);
+        });
+    }
+</script>
+
+</body>
+</html>
